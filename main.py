@@ -26,7 +26,7 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
 
-    # Task #1：准备二维数据，比较逻辑回归与随机森林。
+    # Task #1 — 用花瓣长和宽比较两个模型
     iris = load_iris()
     X, y = iris.data[:, 2:4], iris.target
     train, val = train_test_split(np.arange(len(y)), test_size=0.3, stratify=y, random_state=42)
@@ -44,26 +44,26 @@ def main():
         region = model.classes_[p.argmax(axis=1)].reshape(xx.shape)
         accuracy = model.score(scaler.transform(X[val]), y[val])
         print(name, "validation accuracy", accuracy)
-        # Task #1A：分类区域图。
+        # Task #1A — 分类区域图
         jobs.append((name + "_regions", title + " · Predicted regions", "2d",
                      partial(plot_regions, xx=xx, yy=yy, region=region, X=X, y=y)))
-        # Task #1B：三个品种的概率子图。
+        # Task #1B — 品种概率图
         jobs.append((name + "_probabilities", title + " · Class probabilities", "panels",
                      partial(plot_probabilities, xx=xx, yy=yy, probabilities=p.reshape(*xx.shape, -1),
                              class_names=iris.target_names[model.classes_])))
 
-    # This model describes geometry in raw centimeters, using both non-setosa species.
+    # 任务 2–4 共用同一个二分类模型，直接使用厘米值。
     mask = y > 0
     X3, y3 = iris.data[mask, 1:4], y[mask]
     model3 = LogisticRegression(max_iter=1000).fit(X3, y3)
     jobs.extend([
-        # Task #2：三维决策面。
+        # Task #2 — 三维决策面
         ("boundary_3d", "Observed flowers and the P(virginica) = 0.5 plane", "3d",
          partial(plot_boundary_3d, model=model3, X=X3, y=y3)),
-        # Task #3：三维概率图。
+        # Task #3 — 三维概率图
         ("probability_3d", "Predicted probability across the feature space", "3d",
          partial(plot_probability_3d, model=model3, X=X3, y=y3)),
-        # Task #4：自选扩展，展示决策面附近的不确定区域。
+        # Task #4 — 决策面附近的不确定区域
         ("uncertainty_3d", "Where is the classifier uncertain?\nProbes with P(virginica) from 0.4 to 0.6 around the 0.5 plane",
          "3d", partial(plot_uncertainty_3d, model=model3, X=X3)),
     ])
