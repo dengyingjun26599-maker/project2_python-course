@@ -17,22 +17,27 @@ def _observations(ax, X, y):
     ax.legend(title="Observed species", loc="upper left")
 
 
-# Task #1A — 二维分类区域（课件第 43–46 页）
+# Task #1, slides 43–46 — 2D decision regions
+# 任务 1A：底色是预测类别，散点是真实样本。
 def plot_regions(ax, xx, yy, region, X, y):
     """Fill discrete predictions, then place the labeled measurements over them."""
+    # TODO A: contourf for predicted labels, scatter for measured labels, axis units.
     ax.contourf(xx, yy, region, levels=np.arange(4) - 0.5, colors=REGION_COLORS)
     _observations(ax, X, y)
     ax.set(xlabel="Petal length (cm)", ylabel="Petal width (cm)",
            xlim=(xx.min(), xx.max()), ylim=(yy.min(), yy.max()))
 
 
-# Task #1B — 三个品种的概率图（课件第 47–49 页）
+# Task #1, slides 47–49 — probability maps for each classifier
+# 任务 1B：三个品种共用 0–1 概率色标。
 def plot_probabilities(axes, xx, yy, probabilities, class_names):
     """Each probability column has its own panel, with identical contour levels."""
+    # TODO B: one panel per class, same 0..1 levels and meaningful colorbars.
     levels = np.linspace(0, 1, 21)
     for column, (ax, name) in enumerate(zip(axes, class_names)):
         layer = ax.contourf(xx, yy, probabilities[..., column], levels=levels, cmap="viridis")
         ax.set(title=name, xlabel="Petal length (cm)", ylabel="Petal width (cm)")
+    # All panels share the same normalization and color key.
     axes[0].figure.colorbar(layer, ax=list(axes), ticks=np.linspace(0, 1, 5),
                             label="Species probability")
 
@@ -50,7 +55,8 @@ def _set_3d_axes(ax, X):
 
 
 def _decision_plane(ax, model, X):
-    # 决策面满足 w @ x + b = 0。选绝对值最大的系数求解，避免除以过小的数。
+    # For binary logistic regression, P = 0.5 exactly where w @ x + b = 0.
+    # Solve for the coordinate with the largest coefficient to avoid a tiny divisor.
     weights = model.coef_[0]
     solved = int(np.argmax(np.abs(weights)))
     first, second = [i for i in range(3) if i != solved]
@@ -64,9 +70,12 @@ def _decision_plane(ax, model, X):
     ax.plot_surface(*coords, color="#556474", alpha=0.28, linewidth=0, shade=False)
 
 
-# Task #2 — 三维决策面（课件第 50–52 页）
+# Task #2, slides 50–52 — binary decision plane
+# 任务 2：平面上两个品种的预测概率都是 0.5。
 def plot_boundary_3d(ax, model, X, y):
     """Show the 100 measured flowers alongside the equal-probability plane."""
+    # TODO C: observed points + linear binary 0.5 boundary plane.
+    # The supplied binary model is fitted in raw feature units.
     _decision_plane(ax, model, X)
     _observations(ax, X, y)
     _set_3d_axes(ax, X)
@@ -88,15 +97,19 @@ def _plot_probes(ax, probes, probability):
                        shrink=0.75, pad=0.11)
 
 
-# Task #3 — 三维概率图（课件第 53 页）
+# Task #3, slide 53 — probabilities in 3D
+# 任务 3：颜色表示网格点属于 virginica 的概率。
 def plot_probability_3d(ax, model, X, y):
     """Query the fitted model at synthetic coordinates spanning all three features."""
+    # TODO D: sample a 3D grid and show a class probability with a fixed scale.
+    # Supplement the volume with slices if helpful. Label all three features.
     probes, probability = _probe_probabilities(model, X)
     _plot_probes(ax, probes, probability)
     _set_3d_axes(ax, X)
 
 
-# Task #4 — 决策面附近的不确定区域
+# Task #4, slides 54–57 — uncertainty around the decision plane
+# 任务 4：只显示 virginica 概率在 0.4–0.6 之间的网格点。
 def plot_uncertainty_3d(ax, model, X):
     """Locate ambiguous predictions by plotting the 0.4–0.6 band against the plane."""
     probes, probability = _probe_probabilities(model, X)

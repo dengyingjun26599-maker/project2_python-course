@@ -16,7 +16,7 @@ python -m venv .venv
 
 ## 任务、源码与结果图
 
-[main.py](main.py) 加载数据、训练模型并保存图片。[tasks.py](tasks.py) 里的绘图函数按下表的任务编号标记。
+[main.py](main.py) 负责加载数据、训练模型和保存图片。[tasks.py](tasks.py) 中的 `Task #1` 到 `Task #4` 标记对应下表，保留的 TODO A–D 标记对应四个已完成的必做函数。
 
 | 任务 | 绘图函数 | 结果图 |
 | --- | --- | --- |
