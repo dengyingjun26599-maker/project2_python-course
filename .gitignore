@@ -1,0 +1,12 @@
+# Local Python environment and bytecode
+.venv/
+__pycache__/
+*.py[cod]
+
+# Output from repeat verification runs
+/outputs-check/
+
+# Starter materials kept locally; the selected extension uses the fitted model directly
+/task-sources/
+/data/learning_states.npz
+/data/learning_history.csv
